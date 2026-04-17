@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>gmail.com.vn</title>
+    <style>
+        :root {
+            --pink-light: #ffcce0;
+            --pink-dark: #ff85a2;
+            --white: #ffffff;
+        }
+
+        body {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            background: radial-gradient(circle at top left, rgba(255, 209, 228, 0.45), transparent 28%),
+                        radial-gradient(circle at top right, rgba(255, 234, 245, 0.75), transparent 24%),
+                        linear-gradient(180deg, #ffeef2 0%, #ffe1eb 100%);
+            margin: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            overflow: hidden;
+        }
+
+        .container {
+            position: relative;
+            cursor: pointer;
+        }
+
+        /* Bao thư */
+        .envelope {
+            position: relative;
+            width: 300px;
+            height: 200px;
+            background-color: var(--pink-dark);
+            border-bottom-left-radius: 10px;
+            border-bottom-right-radius: 10px;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+        }
+
+        /* Nắp thư */
+        .envelope::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            z-index: 2;
+            border-left: 150px solid transparent;
+            border-right: 150px solid transparent;
+            border-top: 100px solid var(--pink-dark);
+            transform-origin: top;
+            transition: transform 0.5s ease;
+        }
+
+        /* Nội dung bên trong (Lá thư) */
+        .letter {
+            position: absolute;
+            bottom: 5px;
+            left: 5px;
+            width: 290px;
+            height: 240px;
+            background-color: var(--white);
+            border-radius: 10px;
+            padding: 34px 22px 20px;
+            box-sizing: border-box;
+            text-align: center;
+            transition: transform 0.5s ease, opacity 0.5s ease;
+            z-index: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-start;
+            align-items: center;
+            box-shadow: 0 0 12px rgba(0,0,0,0.08);
+            opacity: 0;
+            visibility: hidden;
+            overflow: hidden;
+        }
+
+        .letter h2 {
+            color: #d63384;
+            margin: 0 0 10px;
+            font-size: 1.2rem;
+        }
+
+        .letter p {
+            font-size: 0.9rem;
+            color: #555;
+            line-height: 1.5;
+        }
+
+        .heart-row {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 14px;
+        }
+
+        .heart {
+            color: #ff4d6d;
+            font-size: 22px;
+            line-height: 1;
+        }
+
+        /* Hiệu ứng mở thư sau khi nhập mật khẩu */
+        .container.unlocked .envelope::before {
+            transform: rotateX(180deg);
+            z-index: 0;
+        }
+
+        .container.unlocked .letter {
+            transform: translateY(-100px);
+            z-index: 2;
+            opacity: 1;
+            visibility: visible;
+        }
+
+        /* Trang trí thêm tim bay bay xung quanh */
+        .decoration {
+            position: absolute;
+            top: -35px;
+            width: 100%;
+            text-align: center;
+            font-size: 24px;
+            animation: float 2s infinite ease-in-out;
+        }
+
+        .clouds {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .cloud {
+            position: absolute;
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 50%;
+            filter: blur(8px);
+        }
+
+        .cloud--one {
+            width: 260px;
+            height: 110px;
+            top: 10px;
+            left: 10px;
+        }
+
+        .cloud--two {
+            width: 260px;
+            height: 110px;
+            bottom: 10px;
+            right: 10px;
+        }
+
+        .cloud--three,
+        .cloud--four {
+            background: rgba(255, 215, 238, 0.6);
+            filter: blur(6px);
+        }
+
+        .cloud--three {
+            width: 140px;
+            height: 70px;
+            top: 15px;
+            left: 140px;
+        }
+
+        .cloud--four {
+            width: 180px;
+            height: 90px;
+            bottom: 20px;
+            right: 20px;
+        }
+
+        .password-panel {
+            position: absolute;
+            left: 50%;
+            top: 55px;
+            transform: translateX(-50%);
+            width: 260px;
+            max-width: 90%;
+            padding: 10px 16px 16px;
+            border-radius: 16px;
+            background: rgba(255, 255, 255, 0.98);
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.12);
+            text-align: center;
+            z-index: 3;
+        }
+
+        .password-panel .hint {
+            margin: 0 0 6px;
+            color: #d63384;
+            font-weight: 600;
+            font-size: 0.95rem;
+        }
+
+        .password-panel input,
+        .password-panel button {
+            width: 100%;
+            box-sizing: border-box;
+        }
+
+        .password-panel input {
+            padding: 10px 12px;
+            margin: 10px 0;
+            border: 1px solid #e3d4de;
+            border-radius: 10px;
+            font-size: 1rem;
+        }
+
+        .password-panel button {
+            padding: 10px 12px;
+            border: none;
+            border-radius: 10px;
+            background-color: #ff85a2;
+            color: white;
+            font-size: 1rem;
+            cursor: pointer;
+        }
+
+        .password-panel button:hover {
+            background-color: #e86c8d;
+        }
+
+        .password-panel .error {
+            margin-top: 10px;
+            color: #c82333;
+            font-size: 0.95rem;
+            min-height: 1.2em;
+        }
+
+        .password-panel.hidden {
+            display: none;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <div class="clouds">
+            <div class="cloud cloud--one"></div>
+            <div class="cloud cloud--two"></div>
+            <div class="cloud cloud--three"></div>
+            <div class="cloud cloud--four"></div>
+        </div>
+        <div class="decoration">🌸 ✨ 🎀</div>
+        <div class="envelope"></div>
+        <div class="password-panel" id="passwordPanel">
+            <div class="hint">Vi's birthday</div>
+            <input id="passwordInput" type="password" placeholder="Mật khẩu" />
+            <button id="unlockButton" type="button">Mở thư</button>
+            <div class="error" id="errorMessage"></div>
+        </div>
+        <div class="letter">
+            <h2>Mời Bạn Dự Kỷ Yếu!</h2>
+            <p>Thanh xuân này sẽ không trọn vẹn nếu thiếu cậu.<br>
+               <strong>Địa điểm:</strong> Sân trường Nguyễn Quang Diêu<br>
+               <strong>Thời gian:</strong> 11:00 AM - Chủ Nhật, 26/04</p>
+            <div class="heart-row">
+                <span class="heart">❤</span>
+                <span class="heart">❤</span>
+                <span class="heart">❤</span>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const PASSWORD = '28082008';
+        const container = document.querySelector('.container');
+        const passwordPanel = document.getElementById('passwordPanel');
+        const input = document.getElementById('passwordInput');
+        const button = document.getElementById('unlockButton');
+        const errorMessage = document.getElementById('errorMessage');
+
+        function unlockLetter() {
+            if (input.value === PASSWORD) {
+                container.classList.add('unlocked');
+                passwordPanel.classList.add('hidden');
+                errorMessage.textContent = '';
+                input.value = '';
+            } else {
+                errorMessage.textContent = 'Mật khẩu không đúng. Vui lòng thử lại.';
+            }
+        }
+
+        button.addEventListener('click', unlockLetter);
+        input.addEventListener('keydown', function (event) {
+            if (event.key === 'Enter') {
+                unlockLetter();
+            }
+        });
+    </script>
+</body>
+</html>
